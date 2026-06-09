@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flipping Masters · App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Spline+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { font-family: 'Spline Sans', sans-serif; background: #F6F7F4; color: #0A0F0C; -webkit-font-smoothing: antialiased; }
+  #root { height: 100vh; }
+  button { font-family: inherit; }
+  input { font-family: inherit; }
+  input::placeholder { color: #9AA39C; }
+  .fm-scroll::-webkit-scrollbar { width: 11px; }
+  .fm-scroll::-webkit-scrollbar-thumb { background: #cfd4cd; border-radius: 999px; border: 3px solid var(--fm-bg, #F6F7F4); }
+  .fm-scroll::-webkit-scrollbar-track { background: transparent; }
+  .fm-card-hover { transition: transform .16s var(--fm-ease), box-shadow .16s var(--fm-ease), border-color .16s; }
+  .fm-card-hover:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(10,40,24,0.09); border-color: color-mix(in srgb, var(--fm-accent) 40%, var(--fm-line)); }
+  .fm-row { transition: background .12s; }
+  .fm-row:hover { background: var(--fm-surface); }
+  .fm-btn:hover { filter: brightness(0.96); }
+  .fm-btn:active { transform: translateY(1px); }
+  .fm-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--fm-line); outline: none; }
+  .fm-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 999px; background: var(--fm-accent); cursor: pointer; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  .fm-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: var(--fm-accent); cursor: pointer; border: 3px solid #fff; }
+  h1, h2, h3 { text-wrap: balance; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="shell.jsx"></script>
+<script type="text/babel" src="inv-market.jsx"></script>
+<script type="text/babel" src="inv-portfolio.jsx"></script>
+<script type="text/babel" src="developer.jsx"></script>
+<script type="text/babel" src="admin.jsx"></script>
+<script type="text/babel" src="onboarding.jsx"></script>
+<script type="text/babel">
+const { useTweaks, TweaksPanel, TweakSection, TweakSelect, TweakRadio, TweakColor } = window;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": [
+    "#0E9F5B",
+    "#0A7A44",
+    "#E4F3EA"
+  ],
+  "display": "Space Grotesk",
+  "density": "regular"
+}/*EDITMODE-END*/;
+
+const DENSITY = {
+  compact: { pagepad: '24px 30px', cardpad: '17px', radius: 12 },
+  regular: { pagepad: '34px 40px', cardpad: '20px', radius: 14 },
+  comfy:   { pagepad: '46px 56px', cardpad: '26px', radius: 18 },
+};
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [route, setRoute] = React.useState({ role: 'inversor', view: 'marketplace', params: {} });
+  const [showOnb, setShowOnb] = React.useState(false);
+  const [balance, setBalance] = React.useState(47500);
+  const d = DENSITY[t.density] || DENSITY.regular;
+  const [accent, accentDeep, mint] = t.accent;
+
+  const rootVars = {
+    '--fm-bg': '#F6F7F4', '--fm-ink': '#0A0F0C', '--fm-card': '#FFFFFF', '--fm-surface': '#EFF1ED',
+    '--fm-line': '#E2E5E0', '--fm-muted': '#5C665F',
+    '--fm-accent': accent, '--fm-accent-deep': accentDeep, '--fm-mint': mint,
+    '--fm-display': `'${t.display}', sans-serif`, '--fm-body': "'Spline Sans', sans-serif", '--fm-mono': "'Space Mono', monospace",
+    '--fm-radius': String(d.radius), '--fm-pagepad': d.pagepad, '--fm-cardpad': d.cardpad,
+    '--fm-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
+    height: '100%', background: 'var(--fm-bg)', color: 'var(--fm-ink)', fontFamily: 'var(--fm-body)',
+  };
+
+  const screens = {
+    marketplace: window.Marketplace, projectDetail: window.ProjectDetail, invest: window.InvestFlow,
+    portfolio: window.Portfolio, secondary: window.SecondaryMarket,
+    obra: window.ObraDashboard, certificados: window.Certificados, financiamiento: window.Financiamiento,
+    originacion: window.Originacion, scoring: window.Scoring, kyc: window.KYC, fondos: window.Fondos,
+  };
+  const Screen = screens[route.view] || window.Marketplace;
+  const onInvest = (amt) => setBalance((b) => Math.max(0, b - amt));
+
+  return (
+    <div style={rootVars}>
+      <window.AppShell route={route} setRoute={setRoute} balance={balance} onOnboarding={() => setShowOnb(true)}>
+        <Screen route={route} setRoute={setRoute} onInvest={onInvest} />
+      </window.AppShell>
+      {showOnb && <window.Onboarding onClose={() => setShowOnb(false)} onDone={() => { setShowOnb(false); setRoute({ role: 'inversor', view: 'marketplace', params: {} }); }} />}
+
+      <TweaksPanel>
+        <TweakSection label="Marca" />
+        <TweakColor label="Color de acento" value={t.accent}
+          options={[["#0E9F5B","#0A7A44","#E4F3EA"], ["#2A6FDB","#1B4FA8","#E3ECFB"], ["#7A5AE0","#5A3CC0","#ECE6FB"], ["#D08B0E","#9A6708","#FBF1DC"]]}
+          onChange={(v) => setTweak('accent', v)} />
+        <TweakSelect label="Tipografía display" value={t.display}
+          options={['Space Grotesk', 'Bricolage Grotesque', 'Archivo', 'Sora']}
+          onChange={(v) => setTweak('display', v)} />
+        <TweakSection label="Layout" />
+        <TweakRadio label="Densidad" value={t.density} options={['compact', 'regular', 'comfy']}
+          onChange={(v) => setTweak('density', v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
